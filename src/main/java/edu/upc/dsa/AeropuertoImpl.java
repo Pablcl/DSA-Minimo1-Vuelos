@@ -1,5 +1,7 @@
 package edu.upc.dsa;
 
+import edu.upc.dsa.exceptions.AvionNotFoundException;
+import edu.upc.dsa.exceptions.VueloNotFoundException;
 import edu.upc.dsa.models.Avion;
 import edu.upc.dsa.models.Maleta;
 import edu.upc.dsa.models.Vuelo;
@@ -46,45 +48,54 @@ public class AeropuertoImpl implements Aeropuerto {
         }
         aviones.add(avion);
     }
-    public void añadirVuelo(Vuelo vuelo){
+
+    public void añadirVuelo(Vuelo vuelo) throws AvionNotFoundException {
         for(Avion a : aviones){
             if (a.getAvionId().equals(vuelo.getAvion())){
                 for (Vuelo v : vuelos){
                     if (v.getvueloId().equals(vuelo.getvueloId())) {
+                        // El vuelo ya existe, lo actualizamos
                         v.setAvion(vuelo.getAvion());
                         v.setHllegada(vuelo.getHllegada());
                         v.setHsalida(vuelo.getHsalida());
                         v.setOrigen(vuelo.getOrigen());
                         v.setDestino(vuelo.getDestino());
                         v.setMaletas(vuelo.getMaletas());
+                        logger.info("Vuelo " + vuelo.getvueloId() + " actualizado.");
                         return;
                     }
                 }
                 vuelos.add(vuelo);
+                logger.info("Vuelo " + vuelo.getvueloId() + " añadido.");
                 return;
             }
         }
-        logger.error("El avion no existe");
+        logger.error("El avión con ID " + vuelo.getAvion() + " no existe.");
+        throw new AvionNotFoundException("El avión con ID " + vuelo.getAvion() + " no existe.");
     }
 
-    public void facturarMaleta(Maleta maleta, String vueloId){
+    public void facturarMaleta(Maleta maleta, String vueloId) throws VueloNotFoundException {
         for (Vuelo v : vuelos){
             if(v.getvueloId().equals(vueloId)){
                 maleta.setId(generarIdMaleta());
-                v.getMaletas().add(maleta);
-                break;
+                v.getMaletas().push(maleta);
+                logger.info("Maleta " + maleta.getId() + " facturada para el vuelo " + vueloId);
+                return;
             }
         }
-        logger.error("El vuelo no existe");
+        logger.error("El vuelo con ID " + vueloId + " no existe.");
+        throw new VueloNotFoundException("El vuelo con ID " + vueloId + " no existe.");
     }
 
-    public Stack<Maleta> maletasFacturadas(Vuelo vuelo) {
+    public List<Maleta> maletasFacturadas(Vuelo vuelo) throws VueloNotFoundException {
+        List<Maleta> Maletas;
         for (Vuelo v : vuelos) {
             if (v.getvueloId().equals(vuelo.getvueloId())) {
-                return vuelo.getMaletas();
+                Maletas = new ArrayList<>(v.getMaletas());
+                return Maletas;
             }
         }
-        logger.error("El vuelo no existe");
-        return null;
+        logger.error("El vuelo con ID " + vuelo.getvueloId() + " no existe.");
+        throw new VueloNotFoundException("El vuelo con ID " + vuelo.getvueloId() + " no existe.");
     }
 }
