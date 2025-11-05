@@ -33,14 +33,14 @@ public class Main {
         beanConfig.setTitle("REST API");
         beanConfig.setVersion("1.0.0");
         beanConfig.setScan(true);
-        return GrizzlyHttpServerFactory.createHttpServer(URI.create("http://localhost:8080/dsaApp/"), rc);
+        return GrizzlyHttpServerFactory.createHttpServer(URI.create(BASE_URI), rc);
     }
 
     public static void main(String[] args) throws IOException {
         HttpServer server = startServer();
         StaticHttpHandler staticHttpHandler = new StaticHttpHandler(new String[]{"./public/"});
         server.getServerConfiguration().addHttpHandler(staticHttpHandler, new String[]{"/"});
-        System.out.println(String.format("Jersey app started with WADL available at %sapplication.wadl\nHit enter to stop it...", "http://localhost:8080/dsaApp/"));
+        System.out.println(String.format("Jersey app started with WADL available at %sapplication.wadl\nHit enter to stop it...", BASE_URI));
         System.in.read();
         server.stop();
     }

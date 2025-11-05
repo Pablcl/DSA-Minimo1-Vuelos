@@ -98,4 +98,10 @@ public class AeropuertoImpl implements Aeropuerto {
         logger.error("El vuelo con ID " + vuelo.getvueloId() + " no existe.");
         throw new VueloNotFoundException("El vuelo con ID " + vuelo.getvueloId() + " no existe.");
     }
+    public int getNumAviones(){
+        return aviones.size();
+    }
+    public int getNumVuelos(){
+        return vuelos.size();
+    }
 }
